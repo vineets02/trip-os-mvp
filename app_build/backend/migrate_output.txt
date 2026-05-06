@@ -1,0 +1,51 @@
+﻿php : PHP Warning:  Module 
+"zip" is already loaded in 
+Unknown on line 0
+At line:1 char:1
++ php artisan 
+migrate:fresh --force 2>&1 
+| Out-File -FilePath 
+.\migrate ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo         
+     : NotSpecified: (PHP  
+   Warning:  M...known o   
+ n line 0:String) [], R    
+emoteException
+    + FullyQualifiedErrorI 
+   d : NativeCommandError
+ 
+
+Warning: Module "zip" is already loaded in Unknown on line 0
+
+  Dropping all tables  426.22ms DONE
+
+   INFO  Preparing database.  
+
+  Creating migration table  405.38ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table  2s DONE
+  0001_01_01_000001_create_cache_table  1s DONE
+  0001_01_01_000002_create_jobs_table  1s DONE
+  2026_04_06_060805_create_personal_access_tokens_table  890.47ms DONE
+  2026_04_06_060825_create_categories_table  311.35ms DONE
+  2026_04_06_060825_create_trips_table  760.55ms DONE
+  2026_04_06_060825_create_user_devices_table  1s DONE
+  2026_04_06_060826_create_checklist_items_table  1s DONE
+  2026_04_06_060826_create_expenses_table  1s DONE
+  2026_04_06_060826_create_trip_days_table  861.23ms DONE
+  2026_04_06_060827_create_bookings_table  732.83ms DONE
+  2026_04_06_060827_create_documents_table  873.32ms DONE
+  2026_04_06_060827_create_emergency_contacts_table  520.06ms DONE
+  2026_04_06_060827_create_itinerary_items_table  688.72ms DONE
+  2026_04_06_060827_create_notes_table  755.12ms DONE
+  2026_04_06_060828_create_ai_generation_logs_table  747.86ms DONE
+  2026_04_06_060828_create_reminders_table  730.97ms DONE
+  2026_04_06_060829_create_notification_logs_table  705.26ms DONE
+  2026_04_06_060842_create_trip_user_table  1s DONE
+  2026_04_06_102940_fix_mvp_tables_schema  3s DONE
+  2026_04_06_104029_make_documents_category_id_nullable  550.79ms DONE
+
