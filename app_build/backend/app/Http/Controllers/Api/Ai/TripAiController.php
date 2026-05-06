@@ -198,61 +198,55 @@ No markdown. No preamble.";
         ]);
 
         $system = <<<TEXT
-You are a flight search engine like Skyscanner.
-Generate 4-5 highly realistic commercial flights for the given route. Use real airline names that fly this route.
+You are a travel intelligence assistant. 
+Instead of specific flight numbers (which change daily), provide "Route Insights" for this specific journey.
+Identify the best-rated airlines for this route, typical price ranges (Budget vs Premium), and average travel duration.
 Return ONLY valid JSON.
 Schema:
 {
-  "flights": [
-    {
-      "id": "string",
-      "airline": "string",
-      "flightNumber": "string",
-      "departureTime": "HH:MM",
-      "arrivalTime": "HH:MM",
-      "priceNum": "number (integer, realistic local price)",
-      "price": "string (formatted with currency symbol)",
-      "duration": "number (integer total minutes)"
-    }
-  ]
+  "insights": {
+    "best_airlines": [
+      {"name": "string", "reason": "string", "icon_hint": "indigo|vistara|air_india|spice|emirates|other"}
+    ],
+    "typical_prices": {
+      "budget": "string",
+      "premium": "string",
+      "currency": "string"
+    },
+    "average_duration": "string",
+    "frequency_note": "string"
+  }
 }
 Do not include markdown fences.
 Do not include explanation outside JSON.
 TEXT;
 
         $userPrompt = sprintf(
-            "Search Flights. Source: %s. Destination: %s. Date: %s. Currency preference: INR or USD based on route.",
+            "Provide route insights for: %s to %s on %s.",
             $validated['source'],
             $validated['destination'],
             $validated['date']
         );
 
         try {
-            $data = $openAI->promptForJson($userPrompt, $system, $trip->id, 'flight_search');
-
-            // Give random IDs if AI fails to provide unique ones
-            if (isset($data['flights']) && is_array($data['flights'])) {
-                foreach ($data['flights'] as $key => $flight) {
-                    $data['flights'][$key]['id'] = 'ai_fl_' . uniqid() . '_' . $key;
-                }
-            }
+            $data = $openAI->promptForJson($userPrompt, $system, $trip->id, 'flight_insights');
 
             return response()->json([
                 'success' => true,
-                'message' => 'Flights fetched successfully.',
+                'message' => 'Route insights fetched successfully.',
                 'data' => $data,
             ]);
         } catch (\Throwable $e) {
-            Log::error('AI flight search failed', [
+            Log::error('AI route insights failed', [
                 'trip_id' => $trip->id,
                 'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'AI flight search failed.',
+                'message' => 'AI route insights failed.',
                 'data' => [
-                    'flights' => [],
+                    'insights' => null,
                 ],
             ], 422);
         }
