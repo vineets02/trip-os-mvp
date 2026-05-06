@@ -1,12 +1,4 @@
-# Stage 1: Build Node.js assets
-FROM node:20 as node_builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
-
-# Stage 2: Build PHP App
+# Stage 1: Build PHP App
 FROM php:8.2-fpm
 
 # Install system dependencies
@@ -38,9 +30,6 @@ RUN chmod +x /usr/local/bin/start.sh
 
 # Copy existing application directory contents
 COPY . /var/www
-
-# Copy Node.js built assets (if any)
-COPY --from=node_builder /app/public/build /var/www/public/build || true
 
 # Install Composer dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
