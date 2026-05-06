@@ -59,6 +59,18 @@ class GeminiService
         return $this->callGemini($this->modelLite, 'budget_forecast', $prompt);
     }
 
+    /**
+     * Detect currency from destination and provide an approximate exchange rate.
+     */
+    public function detectCurrency(string $destination)
+    {
+        $prompt = "Identify the local currency for the travel destination: '{$destination}'. 
+        Also, provide a short note about the approximate exchange rate of this currency relative to 1 USD.
+        Return ONLY valid JSON in this format: {\"currency_code\": \"EUR\", \"exchange_rate_note\": \"1 USD is approximately 0.92 EUR\"}";
+
+        return $this->callGemini($this->modelLite, 'currency_detect', $prompt);
+    }
+
     protected function callGemini(string $model, string $feature, string $prompt)
     {
         // Mocking for MVP until real key is provided
@@ -115,6 +127,11 @@ class GeminiService
                     'forecasted_total' => 4500,
                     'risk_level' => 'low',
                     'insight' => 'Your current spending is well within the allocated budget.'
+                ];
+            case 'currency_detect':
+                return [
+                    'currency_code' => 'EUR',
+                    'exchange_rate_note' => '1 USD is approximately 0.92 EUR'
                 ];
             default: return [];
         }

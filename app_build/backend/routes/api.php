@@ -138,6 +138,9 @@ Route::prefix('v1')->group(function () {
         // AI - Discovery (Seeds)
         Route::get('/trips/{trip}/ai/discovery/suggest', [DiscoveryController::class, 'suggest']);
 
+        // AI - General
+        Route::post('/ai/currency-detect', [\App\Http\Controllers\Api\Ai\DestinationController::class, 'detectCurrency']);
+
         // Activity Feed (Phase 4)
         Route::get('/trips/{trip}/feed', [ActivityFeedController::class, 'index']);
 
