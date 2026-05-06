@@ -25,16 +25,38 @@ class DestinationController extends Controller
         ]);
 
         $prompt = "Identify the local currency for the travel destination: '{$request->destination}'. 
-        Also, provide a short note about the approximate exchange rate of this currency relative to 1 USD.
-        Return ONLY valid JSON in this format: {\"currency_code\": \"EUR\", \"exchange_rate_note\": \"1 USD is approximately 0.92 EUR\"}";
+        Return ONLY valid JSON in this format: {\"currency_code\": \"EUR\"}";
 
         $systemPrompt = "You are a helpful travel assistant. You only respond in JSON format.";
 
         try {
             $result = $this->ai->promptForJson($prompt, $systemPrompt, null, 'currency_detect');
+            
+            $currencyCode = $result['currency_code'] ?? 'USD';
+            $exchangeRateNote = '';
+
+            // Fetch real-time exchange rate
+            if ($currencyCode !== 'USD') {
+                try {
+                    $rateResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.exchangerate-api.com/v4/latest/USD');
+                    if ($rateResponse->successful()) {
+                        $rates = $rateResponse->json('rates');
+                        if (isset($rates[$currencyCode])) {
+                            $liveRate = number_format($rates[$currencyCode], 2);
+                            $exchangeRateNote = "1 USD is approximately {$liveRate} {$currencyCode} (Live Rate)";
+                        }
+                    }
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::warning("Could not fetch live rate for $currencyCode: " . $e->getMessage());
+                }
+            }
+
             return response()->json([
                 'success' => true,
-                'data' => $result
+                'data' => [
+                    'currency_code' => $currencyCode,
+                    'exchange_rate_note' => $exchangeRateNote
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([
